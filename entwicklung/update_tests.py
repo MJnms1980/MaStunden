@@ -10,13 +10,13 @@ php("$k=sodium_crypto_sign_keypair();file_put_contents('/tmp/update-test.key',so
 def package(kind='valid'):
  code=r'''
  $files=[];$z=new ZipArchive();$z->open('/tmp/test-update.zip',ZipArchive::CREATE|ZipArchive::OVERWRITE);
- foreach(array_merge(glob('/app/lib/*.php'),glob('/app/assets/*'),['/app/app.php','/app/install.php']) as $p){$n=substr($p,5);$d=file_get_contents($p);if($n==='lib/schema.php')$d=str_replace("'1.0.9'","'1.0.10'",$d);$files[$n]=hash('sha256',$d);$z->addFromString('web/'.$n,$d);}
- $m=['app'=>'MaStunden','protocol'=>1,'schema'=>1,'version'=>'1.0.10','minimum_from'=>'1.0.9','php_min'=>80300,'files'=>$files,'bootstrap'=>[]];
+ foreach(array_merge(glob('/app/lib/*'),glob('/app/assets/*'),['/app/app.php','/app/install.php','/app/upgrade.php']) as $p){$n=substr($p,5);$d=file_get_contents($p);if($n==='lib/schema.php')$d=str_replace("'1.1.0'","'1.1.1'",$d);$files[$n]=hash('sha256',$d);$z->addFromString('web/'.$n,$d);}
+ $m=['app'=>'MaStunden','protocol'=>2,'schema'=>2,'version'=>'1.1.1','minimum_from'=>'1.1.0','php_min'=>80300,'files'=>$files,'bootstrap'=>[]];
  foreach(['index.php','update-bootstrap.php','update-public.key'] as $n)$m['bootstrap'][$n]=hash_file('sha256','/app/'.$n);
  if(KIND==='traversal'){$m['files']['../config.php']=hash('sha256','evil');$z->addFromString('web/../config.php','evil');}
  if(KIND==='config'){$m['files']['config.php']=hash('sha256','evil');$z->addFromString('web/config.php','evil');}
  if(KIND==='downgrade')$m['version']='1.0.8';
- if(KIND==='schema')$m['schema']=2;
+ if(KIND==='schema')$m['schema']=3;
  $raw=json_encode($m);$sig=sodium_crypto_sign_detached($raw,file_get_contents('/tmp/update-test.key'));
  if(KIND==='tampered')$raw.=' ';
  $z->addFromString('manifest.json',$raw);$z->addFromString('manifest.sig',$sig);$z->close();echo base64_encode(file_get_contents('/tmp/test-update.zip'));
@@ -41,9 +41,9 @@ try:
   if not php(pre+"echo job()?'running':'';"):break
   A.get('index.php?page=backup');A.post({'action':'backup_step'},'index.php?page=backup');A.ok('update backup step')
  else:raise AssertionError('backup never completed')
- A.get('index.php?page=update');A.post({'action':'update_apply','admin_password':'wrong','confirm':'UPDATE INSTALLIEREN'},'index.php?page=update');A.denied('update requires administrator password again')
+ A.auto=False;A.get('index.php?page=update');A.post({'action':'update_apply','confirm':'UPDATE INSTALLIEREN'},'index.php?page=update');A.denied('update requires fresh identity confirmation');A.auto=True
  A.get('index.php?page=update');A.post({'action':'update_apply','admin_password':'Admin-Test-Password-2026','confirm':'UPDATE INSTALLIEREN'},'index.php?page=update');A.ok('signed update installed')
- assert 'MaStunden 1.0.10' in A.body
+ assert 'MaStunden 1.1.1' in A.body
  assert php("echo hash_file('sha256','/app/config.php');")==config_hash
  assert php(pre+"echo (int)is_file(storage_path(json_decode(file_get_contents(storage_path('update-result.json')),true)['backup']));")=='1'
  assert php(pre+"echo (int)is_file(storage_path('update-journal.json'));")=='0'
@@ -51,7 +51,7 @@ try:
  # Kill after a durable journal and one replaced file. The real next HTTP request recovers.
  code=pre+r'''mu_boot('/app',cfg()['storage']);flock($GLOBALS['update_mutex'],LOCK_UN);mu_lock(LOCK_EX);$n='lib/schema.php';$old=file_get_contents('/app/'.$n);mu_write(storage_path('update-rollback').'/lib_schema.php',$old);mu_write(storage_path('update-journal.json'),json_encode(['files'=>[$n=>hash('sha256',$old)]]));mu_replace('/app',$n,'<?php this is deliberately broken syntax');posix_kill(getmypid(),9);'''
  p=subprocess.run(['docker','exec',C,'php','-r',code],capture_output=True);assert p.returncode==137,p.stderr
- A.get('index.php?page=backup');A.ok('interrupted update recovered before PHP modules load');assert 'zurückgesetzt' in A.body and 'MaStunden 1.0.10' in A.body
+ A.get('index.php?page=backup');A.ok('interrupted update recovered before PHP modules load');assert 'zurückgesetzt' in A.body and 'MaStunden 1.1.1' in A.body
  print('PASS crash recovery restored executable program')
 finally:
  php("file_put_contents('/app/update-public.key',"+json.dumps(originalkey)+");")

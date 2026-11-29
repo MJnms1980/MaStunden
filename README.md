@@ -4,7 +4,7 @@ Mitarbeiter-Zeiterfassung für den eigenen Webspace. Entwickelt von **[IT-Janz](
 
 **Kostenlos und frei nutzbar:** Jede Person darf MaStunden privat oder kommerziell verwenden, anpassen und weitergeben. Es gelten die Bedingungen der [MIT-Lizenz](LICENSE).
 
-MaStunden 1.0.9 läuft mit PHP und MySQL und lässt sich per FTP/FTPS und Browser installieren. Unternehmensangaben und Firmenlogo sind frei konfigurierbar. Hauptdomain, Subdomain und Unterverzeichnis werden unterstützt; für jedes Unternehmen wird eine separate Installation eingerichtet.
+MaStunden 1.1.0 läuft mit PHP und MySQL und lässt sich per FTP/FTPS und Browser installieren. Unternehmensangaben und Firmenlogo sind frei konfigurierbar. Hauptdomain, Subdomain und Unterverzeichnis werden unterstützt; für jedes Unternehmen wird eine separate Installation eingerichtet.
 
 ## Funktionen
 
@@ -19,9 +19,11 @@ MaStunden 1.0.9 läuft mit PHP und MySQL und lässt sich per FTP/FTPS und Browse
 
 Eine Lohnabrechnung ist nicht enthalten.
 
-## Neu in 1.0.9
+## Neu in 1.1.0
 
-SQL-Verbindungen lassen sich unter Backup prüfen und auf zertifikatsgeprüftes TLS umstellen. Der neue Update-Assistent prüft signierte Pakete, erstellt ein verschlüsseltes Sicherheitsbackup und nimmt unterbrochene Dateiaustausche zurück. Der erstmalige Wechsel von 1.0.8 erfolgt noch per FTPS: [Updateanleitung 1.0.9](dokumentation/UPDATE-1.0.9.md).
+Passkeys mit Gerätebestätigung ermöglichen die Anmeldung ohne Passwort. Alternativ stehen Authenticator-Codes (TOTP) und ausdrücklich aktivierte E-Mail-Codes zur Verfügung. Administratoren müssen ein Verfahren einrichten; für Mitarbeiter ist dies standardmäßig freiwillig. Persönliche Wiederherstellungscodes ersetzen den globalen Notfallschlüssel. SMS wird nicht unterstützt.
+
+Der Umstieg von 1.0.9 erfolgt einmalig per FTPS mit Datenbankmigration: [Updateanleitung 1.1.0](dokumentation/UPDATE-1.1.0.md). SQL-TLS und der signierte Update-Assistent bleiben enthalten.
 
 ## Installation
 
@@ -41,7 +43,7 @@ Die vollständige [Installations- und Updateanleitung](dokumentation/INSTALLATIO
 - [Prüfbericht und bekannte Prüfgrenzen](dokumentation/PRUEFBERICHT.md)
 - [Hinweise zu den Entwicklungstests](entwicklung/TESTS-LESEN.txt)
 
-Die historischen Testskripte dokumentieren den lokalen Entwicklungsaufbau und erfordern angepasste Pfade und isolierte Testdienste. Sie sind keine fertig konfigurierte Testumgebung. Enthaltene Testpasswörter sind ausschließlich synthetische Beispieldaten. Niemals gegen eine produktive Installation testen.
+Die automatisierte Testumgebung startet isolierte Docker-Dienste für PHP 8.3/8.4 und MySQL 8.4. Enthaltene Testpasswörter sind ausschließlich synthetische Beispieldaten. Niemals gegen eine produktive Installation testen.
 
 ## Mitarbeit und Rückmeldungen
 

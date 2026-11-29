@@ -1,6 +1,6 @@
-# MaStunden 1.0.9 – Prüfbericht
+# MaStunden 1.1.0 – Prüfbericht
 
-Stand: 26. November 2026.
+Stand: 29. November 2026.
 
 ## Durchgeführte Prüfungen
 
@@ -17,10 +17,20 @@ Stand: 26. November 2026.
 
 - SQL-Oberfläche mit tatsächlicher TLS-Verbindung: erfolgreicher Test ohne Änderung, Ablehnung falscher Zertifikatsnamen und geprüfte Konfigurationsumschaltung mit geschützter Rücknahmekopie.
 - Updatepakete mit falscher Signatur, Pfadtraversierung, config.php, Downgrade und unbekanntem Schema werden abgewiesen.
-- Updatezugriff und Bestätigung benötigen Administratorrechte, CSRF und erneut das Passwort; Fehlversuche werden begrenzt.
+- Updatezugriff und Bestätigung benötigen Administratorrechte, CSRF und eine frische Identitätsbestätigung; Fehlversuche werden begrenzt.
 - Vollständiger signierter Updateablauf mit verschlüsselter Sicherung: Konfiguration und Sicherung bleiben erhalten, schreibende Mitarbeiteraktionen sind währenddessen gesperrt.
 - Erzwungener Prozessabbruch nach Austausch einer PHP-Datei: der nächste HTTP-Aufruf stellt die bisherige Programmversion vor dem Laden der Module wieder her.
 - Gesamter finaler Stand lokal unter PHP 8.3.35 und PHP 8.4 erfolgreich geprüft.
+
+## Neue Prüfungen zur Anmeldung
+
+- Neuinstallation und Schema-1-Migration mit unveränderten Konten, entwerteten Sitzungen und gesperrtem Upgrade-Endpunkt.
+- Beschränkte Anmeldung vor Faktorbestätigung; kein Zugriff auf Mitarbeiterfunktionen und keine Registrierung eines Ersatzfaktors mit Passwort allein.
+- TOTP-Einrichtung, Replay-Sperre und einmalige persönliche Wiederherstellungscodes.
+- Tatsächliche WebAuthn-Registrierung mit synthetischem P-256-Schlüssel und signierte Anmeldung; falsche Origin, fehlende UV/UP, falsche Kontokennung und wiederverwendete Challenge werden abgewiesen.
+- SMTP-Verbindung mit STARTTLS und Zertifikatsprüfung in einem lokalen Test-Mailserver; ausdrückliche E-Mail-Auswahl für Administratoren, Codebestätigung und Replay-Sperre. Keine externen Testmails.
+- Verschlüsselte TOTP-Sicherung mit Wiederherstellung unter einem neuen Installationsschlüssel; alte Wiederherstellungscodes werden entwertet.
+- Abhängigkeitsprüfung per Composer Audit ohne bekannte Meldungen zum Prüfzeitpunkt.
 
 ## Grenzen und Betriebsanforderungen
 

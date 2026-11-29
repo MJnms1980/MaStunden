@@ -2,13 +2,21 @@ import urllib.request, urllib.parse, urllib.error, http.cookiejar, re, json, pat
 import os
 BASE=os.environ.get('MASTUNDEN_TEST_URL','http://127.0.0.1:8087/')
 class Client:
- def __init__(self):self.opener=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()));self.body='';self.status=0
+ def __init__(self,auto=True):self.csrf_token=None;self.auto=auto;self.email=None;self.password=None;self.opener=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()));self.body='';self.status=0
  def get(self,path='index.php'):
   try:r=self.opener.open(BASE+path)
   except urllib.error.HTTPError as e:r=e
-  b=r.read();self.raw=b;self.body=b.decode('utf-8',errors='replace');self.status=r.code;return self.body
+  b=r.read();self.raw=b;self.body=b.decode('utf-8',errors='replace');self.status=r.code;match=re.search(r'name="csrf" value="([^"]+)"',self.body);self.csrf_token=match.group(1) if match else self.csrf_token;return self.body
  def post(self,data,path='index.php',files=None):
-  if 'csrf' not in data:data['csrf']=re.search(r'name="csrf" value="([^"]+)"',self.body).group(1)
+  action=data.get('action','')
+  if action=='login':self.email=data.get('email');self.password=data.get('password')
+  sensitive=['user_save','backup_start','restore_upload','restore_commit','backup_delete','user_delete','orphan_cleanup','sql_test','update_prepare','update_apply','update_cancel','password']
+  if self.auto and self.email and action in sensitive:
+   from auth_test_support import recovery
+   self.get('index.php?page=security')
+   self.post({'action':'auth_reauth','password':self.password,'method':'recovery','code':recovery(self.email)},'index.php?page=security')
+   self.get(path)
+  if 'csrf' not in data:data['csrf']=self.csrf_token or re.search(r'name="csrf" value="([^"]+)"',self.body).group(1)
   if files:
    boundary='MaStundenTestBoundary';parts=[]
    for k,v in data.items():parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
@@ -17,7 +25,13 @@ class Client:
   else:body=urllib.parse.urlencode(data,doseq=True).encode();headers={}
   try:r=self.opener.open(urllib.request.Request(BASE+path,body,headers))
   except urllib.error.HTTPError as e:r=e
-  self.raw=r.read();self.body=self.raw.decode('utf-8',errors='replace');self.status=r.code;return self.body
+  self.raw=r.read();self.body=self.raw.decode('utf-8',errors='replace');self.status=r.code
+  match=re.search(r'name="csrf" value="([^"]+)"',self.body);self.csrf_token=match.group(1) if match else self.csrf_token
+  if self.auto and action=='login' and self.status==200 and 'Bitte bestätigen Sie Ihre Anmeldung' in self.body:
+   from auth_test_support import recovery
+   self.post({'action':'auth_factor','method':'recovery','code':recovery(self.email)})
+  if self.auto and action=='password' and self.status==200:self.password=data.get('new',self.password)
+  return self.body
  def ok(self,label):
   if self.status!=200 or 'class="alert error"' in self.body or 'Fatal error' in self.body:
    pathlib.Path('work/test-failure.html').write_text(self.body);raise AssertionError(label+': '+str(self.status)+' '+re.sub('<[^>]+>',' ',self.body)[-1800:])
@@ -27,8 +41,8 @@ class Client:
   print('PASS',label,flush=True)
 A=Client();A.get('install.php')
 if 'Installation gesperrt' not in A.body:
- A.post({'host':'mastunden-db','port':3306,'database':'mastunden','username':'mastunden','db_password':'LocalTestApp-2026','prefix':os.environ.get('MASTUNDEN_TEST_PREFIX','ma_'),'company':'Beispiel GmbH','name':'Beispiel GmbH','email':'admin@example.test','password':'Admin-Test-Password-2026','repeat':'Admin-Test-Password-2026'},'install.php');A.ok('browser installation')
- assert 'MaStunden ist eingerichtet' in A.body
+ A.post({'host':'mastunden-db','port':3306,'database':'mastunden','username':'mastunden','db_password':'LocalTestApp-2026','auth_origin':BASE.rstrip('/'),'prefix':os.environ.get('MASTUNDEN_TEST_PREFIX','ma_'),'company':'Beispiel GmbH','name':'Beispiel GmbH','email':'admin@example.test','password':'Admin-Test-Password-2026','repeat':'Admin-Test-Password-2026'},'install.php');A.ok('browser installation')
+ A.get();A.post({'action':'login','email':'admin@example.test','password':'Admin-Test-Password-2026'});A.ok('initial login')
 else:
  A.get();A.post({'action':'login','email':'admin@example.test','password':'Admin-Test-Password-2026'});A.ok('administrator login')
 A.get('install.php');assert 'Installation gesperrt' in A.body;print('PASS installer locked')
@@ -72,7 +86,7 @@ for i in range(180):
  if not action:break
  A.post({'action':action},'index.php?page=backup');A.ok('restore phase '+str(i))
 assert 'name="action" value="restore_commit"' in A.body
-A.post({'action':'restore_commit','confirm':'DATEN ERSETZEN'},'index.php?page=backup');A.ok('atomic restore commit');assert 'Anmelden' in A.body
+A.post({'action':'restore_commit','confirm':'DATEN ERSETZEN'},'index.php?page=backup');A.ok('atomic restore commit');assert 'Mit Passkey anmelden' in A.body
 A.post({'action':'login','email':'admin@example.test','password':'Admin-Test-Password-2026'});A.ok('login after restore')
 A.get('index.php?download=1');assert A.raw.startswith(b'%PDF');print('PASS restored document')
 A.get('index.php?export=csv&user=2&month=2026-09');assert '480;480' in A.body;print('PASS restored report totals')

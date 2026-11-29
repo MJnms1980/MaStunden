@@ -19,7 +19,7 @@ function tz(): DateTimeZone { return new DateTimeZone(setting('timezone','Europe
 function today(): string { return (new DateTimeImmutable('now',tz()))->format('Y-m-d'); }
 function date_ok(string $value): string { $d=DateTimeImmutable::createFromFormat('!Y-m-d',$value); if(!$d||$d->format('Y-m-d')!==$value) fail('Ungültiges Datum.'); return $value; }
 function month_ok(string $value): string { if(!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/D',$value)) fail('Ungültiger Monat.'); return $value; }
-function user(): ?array { return isset($_SESSION['uid'])?one('users','id=? AND active=1',[(int)$_SESSION['uid']]):null; }
+function user(): ?array {return function_exists('auth_user_session')?auth_user_session():null;}
 function admin(): bool { return (user()['role']??'')==='admin'; }
 function require_admin(): void { if(!admin()) fail('Diese Funktion ist nur für Administratoren verfügbar.'); }
 function owner(int $uid): void { if(!user()||(!admin()&&(int)user()['id']!==$uid)) fail('Kein Zugriff auf diesen Datensatz.'); }

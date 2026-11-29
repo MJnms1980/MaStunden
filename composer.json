@@ -1,0 +1,5 @@
+{
+ "name": "it-janz/mastunden", "description": "MaStunden authentication dependencies", "type": "project", "license": "MIT",
+ "require": {"php": ">=8.3", "lbuchs/webauthn": "^2.2", "spomky-labs/otphp": "^11.3", "bacon/bacon-qr-code": "^3.0", "phpmailer/phpmailer": "^7.0"},
+ "config": {"platform": {"php": "8.3.0"}, "vendor-dir": "web/vendor", "allow-plugins": {}, "sort-packages": true}
+}

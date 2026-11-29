@@ -4,7 +4,7 @@ function action(string $a): void {
  $me=user();$uid=target();
  switch($a){
  case 'password':
-  if(!password_verify(post('current'),$me['password']))fail('Bisheriges Passwort stimmt nicht.');password_rule(post('new'));if(post('new')!==post('repeat'))fail('Neue Passwörter stimmen nicht überein.');update('users',(int)$me['id'],['password'=>password_hash(post('new'),PASSWORD_DEFAULT),'must_change'=>0]);session_regenerate_id(true);audit('password','users',(int)$me['id']);break;
+  auth_fresh();unset($_SESSION['auth_fresh']);password_rule(post('new'));if(post('new')!==post('repeat'))fail('Neue Passwörter stimmen nicht überein.');update('users',(int)$me['id'],['password'=>$newHash=password_hash(post('new'),PASSWORD_DEFAULT),'must_change'=>0]);$_SESSION['password_sig']=hash('sha256',$newHash);session_regenerate_id(true);audit('password','users',(int)$me['id']);break;
  case 'entry_save':
   $id=(int)post('id','0');$old=$id?one('entries','id=?',[$id]):null;if($id&&!$old)fail('Eintrag nicht gefunden.');if($old){owner((int)$old['user_id']);$uid=(int)$old['user_id'];foreach(entry_months($old['start_at'],$old['end_at']) as $m)unlocked($uid,$m);}
   $start=parse_local(post('start'),post('start_offset'));$end=parse_local(post('end'),post('end_offset'));$breaks=[];

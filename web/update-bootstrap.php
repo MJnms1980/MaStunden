@@ -1,12 +1,12 @@
 <?php
-/** Stable updater protocol 1. Replaced only by a documented manual upgrade. */
+/** Stable updater protocol 2. Replaced only by a documented manual upgrade. */
 declare(strict_types=1);
 function mu_write(string $path,string $data): void {
  $tmp=$path.'.new';$f=fopen($tmp,'wb');if(!$f)throw new RuntimeException('Datei nicht schreibbar.');
  try{if(fwrite($f,$data)!==strlen($data)||!fflush($f)||!fsync($f))throw new RuntimeException('Datei nicht gesichert.');}finally{fclose($f);}
  if(!rename($tmp,$path))throw new RuntimeException('Datei nicht aktivierbar.');
 }
-function mu_path(string $name): bool {return (bool)preg_match('~^(app\.php|install\.php|lib/[a-z_]+\.php|assets/[a-zA-Z0-9_.-]+\.(css|js|png|jpg|svg))$~D',$name);}
+function mu_path(string $name): bool {return (bool)preg_match('~^(app\.php|install\.php|upgrade\.php|lib/[a-z_]+\.(?:php|phar)|assets/[a-zA-Z0-9_.-]+\.(css|js|png|jpg|svg))$~D',$name);}
 function mu_lock(int $mode): void {
  $f=$GLOBALS['update_mutex'];$until=microtime(true)+10;
  do{if(flock($f,$mode|LOCK_NB))return;usleep(25000);}while(microtime(true)<$until);

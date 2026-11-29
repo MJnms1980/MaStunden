@@ -1,11 +1,7 @@
-> Aktuelle Version: **1.0.9**. Für bestehende Installationen und den neuen SQL-/Update-Assistenten die Anleitung **UPDATE-1.0.9.md** in diesem Ordner beachten. Beim erstmaligen Umstieg index.php zuletzt übertragen; config.php und privaten Speicher behalten.
-
-> Sicherheitsupdate 1.0.8: Vor einem Update UPDATE-1.0.8.md im Dokumentationsordner lesen. Externe SQL-Verbindungen und geschützter Speicher im Webverzeichnis benötigen ggf. zusätzliche Angaben in config.php. Sicherungen werden nicht mehr automatisch nach 24 Stunden oder bei Mitarbeiterlöschung gelöscht.
-
-# MaStunden 1.0.9 – Installation und Betrieb
+# MaStunden 1.1.0 – Installation und Betrieb
 
 **Für Ihr Unternehmen konfigurierbar · Entwickelt von IT-Janz**  
-Stand: 23. November 2026. Unternehmensangaben und Firmenlogo sind pro Installation anpassbar; das Entwicklerlogo ist fest eingebunden.
+Stand: 29. November 2026. Unternehmensangaben und Firmenlogo sind pro Installation anpassbar; das Entwicklerlogo ist fest eingebunden.
 
 ## 1. Was Sie erhalten
 
@@ -23,7 +19,7 @@ Das Paket enthält:
 
 ## Domains und getrennte Kundeninstallationen
 
-MaStunden ist nicht an eine bestimmte Domain oder ein bestimmtes Unternehmen gebunden. Die Anwendung nutzt relative Links und ermittelt den Installationspfad aus der jeweiligen Serverumgebung. Im Programm muss keine Kunden-Domain eingetragen werden.
+MaStunden ist nicht an eine bestimmte Domain oder ein bestimmtes Unternehmen gebunden. Die Anwendung nutzt relative Links und ermittelt den Installationspfad aus der jeweiligen Serverumgebung. Für Passkeys wird bei der Einrichtung die feste HTTPS-Adresse ohne Pfad angegeben, beispielsweise `https://stunden.example.org`. Diese ist pro Installation frei wählbar.
 
 Beispiele (durch Ihre eigenen Angaben ersetzen):
 
@@ -42,9 +38,9 @@ Für jedes Kundenunternehmen richten Sie eine separate Installation mit eigenen 
 
 Erforderlich:
 
-- PHP **8.3 oder neuer**, eine aktuell gepflegte PHP-Version verwenden. Geprüft mit PHP 8.3.
+- PHP **8.3 oder neuer**, eine aktuell gepflegte PHP-Version verwenden. Automatisiert geprüft mit PHP 8.3 und 8.4.
 - MySQL **8.0 oder neuer** mit InnoDB und utf8mb4. Geprüft mit MySQL 8.4. MariaDB wird vom Installer ausdrücklich abgewiesen.
-- PHP-Erweiterungen: PDO MySQL, ZIP mit AES-256-Unterstützung, Fileinfo, Mbstring, GD, OpenSSL und die üblichen Standardfunktionen einschließlich iconv.
+- PHP-Erweiterungen: PDO MySQL, ZIP mit AES-256-Unterstützung, Fileinfo, Mbstring, GD, OpenSSL, Sodium, Phar und die üblichen Standardfunktionen einschließlich iconv.
 - HTTPS mit gültigem Zertifikat. PHP muss die Verbindung als HTTPS erkennen.
 - Mindestens **128 MB PHP memory_limit**, für größere Backups und große Logos **256 MB empfohlen**.
 - Ein bereits vorhandener Datenbankzugang mit SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP und INDEX. Für die Wiederherstellung muss RENAME TABLE innerhalb dieser Datenbank erlaubt sein.
@@ -67,7 +63,7 @@ Laden Sie das ZIP-Paket herunter und entpacken Sie es auf Ihrem Computer. Lassen
 
 Laden Sie **nur den Inhalt des Ordners `web/`** in das Zielverzeichnis Ihrer Domain. Verwenden Sie nach Möglichkeit FTPS. ZIP-Dateien nicht einfach auf dem Webspace ablegen; die Programmdateien müssen entpackt übertragen werden.
 
-Für eine Unterverzeichnis-Installation, beispielsweise `/zeit/`, laden Sie den Inhalt von `web/` dorthin. Die Anwendung verwendet relative Verweise und benötigt keine fest eingetragene Domain.
+Für eine Unterverzeichnis-Installation, beispielsweise `/zeit/`, laden Sie den Inhalt von `web/` dorthin. Die Anwendung verwendet relative Verweise ; die feste Passkey-Adresse enthält auch hier nur Schema und Host, beispielsweise `https://example.org`, ohne `/zeit/`.
 
 Ein Installationsschlüssel ist nicht erforderlich. MaStunden legt den geschützten Speicher während der Einrichtung automatisch an.
 
@@ -86,7 +82,8 @@ Tragen Sie ein:
 1. Die Datenbankzugangsdaten Ihres Hosters. Servername häufig `localhost`, verbindlich ist die Angabe des Anbieters. Standardport ist 3306.
 2. Ein Tabellenpräfix, beispielsweise `ma_`. Bei weiteren Installationen ein anderes Präfix wählen; eine eigene Datenbank pro Unternehmen ist vorzuziehen.
 3. Ihren Unternehmensnamen, Ihren Namen, eine E-Mail-Adresse als Anmeldenamen und ein eigenes Passwort mit 12 bis 72 Zeichen.
-4. Das Passwort zur Bestätigung erneut eingeben. In der breiten Ansicht stehen beide Passwortfelder nebeneinander, auf dem Smartphone untereinander.
+4. Die feste HTTPS-Adresse ohne Pfad für Passkeys angeben.
+5. Das Passwort zur Bestätigung erneut eingeben. In der breiten Ansicht stehen beide Passwortfelder nebeneinander, auf dem Smartphone untereinander.
 
 Klicken Sie auf **„MaStunden installieren“**. Die Datenbank muss bereits existieren; MaStunden erstellt nur die Tabellen. Tabellen eines bereits verwendeten Präfixes werden nicht überschrieben.
 
@@ -100,9 +97,11 @@ MaStunden prüft die Zuordnung des FTP-Ordners, erstellt den privaten Speicher u
 
 Der FTP-Zugang muss den übergeordneten Ordner des öffentlichen Webverzeichnisses erreichen. PHP und FTP benötigen passende gemeinsame Rechte: Der private Ordner erhält 0770, die Konfiguration 0640; der Server muss diese Rechte setzen können. Der Assistent prüft Lesen und Schreiben durch PHP. FTP kann eine Hosting-Sperre nicht umgehen. Nach der Einrichtung arbeitet MaStunden direkt mit dem privaten Speicher; ein dauerhafter FTP-Zugang ist nicht erforderlich.
 
-### Schritt 4 – Wiederherstellungsschlüssel aufbewahren
+### Schritt 4 – Persönliche Anmeldung absichern
 
-Nach erfolgreicher Einrichtung zeigt MaStunden einmalig einen **Administrator-Wiederherstellungsschlüssel** an. Speichern Sie diesen in Ihrem Passwortmanager. Dieser Schlüssel dient ausschließlich dazu, einen verlorenen Administratorzugang später wiederherzustellen; für die Installation müssen Sie keinen Schlüssel eingeben.
+Nach der Installation mit E-Mail und Passwort anmelden und einen Passkey oder Authenticator einrichten. Der Passkey verlangt Fingerabdruck, Gesichtserkennung oder Geräte-PIN. Die Anwendung erhält keine biometrischen Daten. Für TOTP den lokal erzeugten QR-Code mit einer Authenticator-App scannen und den sechsstelligen Code bestätigen.
+
+Die zehn persönlichen Wiederherstellungscodes einmalig in einem Passwortmanager sichern und die Aufbewahrung bestätigen. Jeder Code ist nur einmal verwendbar und wird zusammen mit dem Passwort eingesetzt. Es gibt keinen installationsweiten Wiederherstellungsschlüssel mehr.
 
 Die Installation erstellt `config.php` mit den Zugangsdaten und dem Speicherpfad. **Diese Datei bei Updates niemals überschreiben.** Der Installationsassistent ist nach erfolgreicher Einrichtung automatisch gesperrt. Entfernen Sie zusätzlich `install.php` per FTP, wenn Sie möchten; für den normalen Betrieb wird diese Datei nicht benötigt.
 
@@ -203,7 +202,7 @@ Es gibt keine automatischen Backups ohne zuverlässigen externen Zeitgeber. Rich
 5. MaStunden sichert zunächst den aktuellen Zustand, prüft das Archiv und importiert es in vorläufige Tabellen. Die bestehenden Tabellen bleiben bis zur abschließenden Bestätigung erhalten.
 6. Laden Sie das angebotene Sicherheitsbackup herunter.
 7. Bestätigen Sie zuletzt mit `DATEN ERSETZEN`. Die Tabellen werden zusammen ausgetauscht. Alle bisherigen Sitzungen werden ungültig.
-8. Melden Sie sich mit einem Konto **aus dem eingespielten Backup** an. Auch der Administrator-Wiederherstellungsschlüssel stammt anschließend aus diesem Backup.
+8. Melden Sie sich mit einem Konto **aus dem eingespielten Backup** an. TOTP-Geheimnisse werden für die neue Installation neu verschlüsselt. Alte persönliche Wiederherstellungscodes werden ungültig; unter Mein Konto → Sicherheit neue erzeugen. Passkeys funktionieren nur unter dem bisherigen Domainnamen. E-Mail-Versand muss auf dem Zielserver separat eingerichtet werden.
 
 Nach einem normalen Abbruch vor dem Tabellentausch bleibt die vorhandene Datenbank erhalten. Bei einer unterbrochenen Abschlussphase bietet die Anwendung eine Bereinigung an. Den privaten Status `maintenance.json` nicht manuell löschen, solange der Zustand unklar ist.
 
@@ -215,7 +214,7 @@ Die Browser-Auswahl ist auf 512 MB begrenzt, zusätzlich gelten die oft deutlich
 
 ### Umzug auf einen neuen Webserver
 
-Installieren Sie MaStunden 1.0.9 auf dem neuen Server frisch mit eigener Datenbank und eigenem Präfix. Der private Ordner wird automatisch erstellt. Spielen Sie anschließend das Backup ein. Die neuen Datenbankzugangsdaten und der neue Speicherpfad bleiben bestehen, während Unternehmensdaten, Benutzer und Dokumente aus dem Backup übernommen werden.
+Installieren Sie MaStunden 1.1.0 auf dem neuen Server frisch mit eigener Datenbank und eigenem Präfix. Der private Ordner wird automatisch erstellt. Spielen Sie anschließend das Backup ein. Die neuen Datenbankzugangsdaten und der neue Speicherpfad bleiben bestehen, während Unternehmensdaten, Benutzer und Dokumente aus dem Backup übernommen werden.
 
 Öffnen Sie danach Stichproben von Monatsberichten und Dokumenten, prüfen Sie HTTPS und Unternehmensangaben. Erst nach erfolgreicher Kontrolle sollte die alte Installation außer Betrieb gehen.
 
@@ -227,13 +226,9 @@ Vor jedem Update:
 2. Vorhandene Programmdateien per FTP herunterladen; `config.php` separat geschützt sichern.
 3. Laufende Erfassungen und geplante Arbeiten berücksichtigen und ein Wartungsfenster vereinbaren.
 
-Zum Schutz vor gemischten Programmversionen kann vor dem Upload einer künftigen Version ein normales Backup gestartet und dessen Seite vor Abschluss geschlossen werden. Dadurch bleibt MaStunden im Wartungsmodus. Aktualisieren Sie dann nur die Programmdateien. Anschließend unter Backup & Wiederherstellung den angefangenen Sicherungsvorgang abbrechen. Das vorher vollständig heruntergeladene Backup bleibt Ihre Rückfallsicherung.
+Für den Umstieg von Version 1.0.9 auf 1.1.0 gilt ausschließlich [UPDATE-1.1.0.md](UPDATE-1.1.0.md): geschützte Sicherung, vollständiger Dateiaustausch per FTPS und einmaliger Aufruf von `upgrade.php`. Die Datenbank erhält Schema-Version 2. Nicht erneut installieren. `config.php` und privaten Speicher behalten.
 
-**Nie überschreiben:** `config.php` und der private Speicherordner. `install.php` wird für Updates nicht erneut ausgeführt.
-
-Version 1.0.8 verwendet unverändert Schema-Version 1. Beim Update von 1.0.0, 1.0.1 oder 1.0.2 werden nur Programmdateien ersetzt; `config.php` und der vorhandene private Ordner bleiben erhalten. Es ist keine Neuinstallation und keine Datenbankmigration notwendig. Das initiale Schema wird im Installer angelegt; eine bereits installierte Version wird nicht stillschweigend verändert. Zukünftige Updates mit Schemaänderung müssen eigene versionierte Migrationen und passende Updatehinweise mitbringen. Eine universelle Migration unbekannter zukünftiger Versionen ist nicht enthalten.
-
-Bei einem fehlgeschlagenen Update die gesicherten Programmdateien zurückspielen. Wurde auch das Schema geändert, verwenden Sie zusätzlich das passende Vorab-Backup nach den Updatehinweisen. Ein Datenbankbackup darf nur mit einer dazu kompatiblen Programmversion wiederhergestellt werden.
+Ab 1.1.0 können passende, signierte Pakete des Update-Protokolls 2 über den Update-Assistenten installiert werden. Ein Paket für Schema 2 lässt sich nicht mit dem Assistenten aus 1.0.9 installieren. Ein Rückfall auf alte Programmdateien allein reicht nach der Migration nicht aus; dazu gehört die vorab gesicherte Datenbank und Konfiguration.
 
 ## 10. Datenschutz, Aufbewahrung und Betrieb
 
@@ -263,15 +258,13 @@ Bei Uploads und Sicherungen gelten auch Speicherplatz- und Laufzeitgrenzen des H
 
 **Mitarbeiter hat Passwort vergessen:** Administrator setzt unter Mitarbeiter bearbeiten ein neues vorläufiges Passwort. Der Mitarbeiter muss es beim nächsten Login ändern.
 
-**Administrator hat Passwort vergessen:** Auf der Login-Seite „Passwort vergessen?“ wählen und E-Mail, Administrator-Wiederherstellungsschlüssel und neues Passwort eingeben. Danach wird ein neuer einmalig sichtbarer Wiederherstellungsschlüssel ausgegeben. Ohne diesen Schlüssel ist die Wiederherstellung über die Oberfläche nicht möglich; ein weiterer Administrator kann das Konto zurücksetzen.
+**Administrator hat Passwort oder Anmeldeverfahren verloren:** Mit einem noch vorhandenen Passkey anmelden und das Passwort nach erneuter Identitätsbestätigung ändern. Bei verlorenen Faktoren kann ein persönlicher Wiederherstellungscode zusammen mit dem Passwort verwendet werden. Ein anderer Administrator kann nach Identitätsprüfung unter Anmeldesicherheit einen 30 Minuten gültigen Neueinrichtungscode ausgeben. Dieser benötigt zusätzlich das Kontopasswort. Wenn kein Administrator mehr Zugang hat, muss der Betreiber das betroffene Konto über seinen geschützten Datenbankzugang wiederherstellen; siehe [Anmeldesicherheit](ANMELDESICHERHEIT.md). Es existiert keine öffentliche Hintertür.
 
-## 12. Vor dem ersten produktiven Einsatz
+## 12. Anmeldesicherheit und Funktionsumfang
 
-Die dokumentierten Prüfungen verwenden synthetische Testdaten. Prüfen Sie vor der Nutzung die Voraussetzungen Ihres konkreten Hostingtarifs und führen Sie eine Testanmeldung sowie eine Sicherung durch.
+Die Bedienung von Passkeys, TOTP, E-Mail, Wiederherstellung und Domainwechsel beschreibt [ANMELDESICHERHEIT.md](ANMELDESICHERHEIT.md). E-Mail-Codes erfordern einen eigenen SMTP-Zugang mit geprüftem TLS. SMTP-Passwörter werden verschlüsselt im privaten Speicher abgelegt und nicht in Anwendungsbackups exportiert.
 
-Prüfen Sie nach Installation mit zwei eigenen Testmitarbeitern: getrennte Ansichten, Zeiterfassung und Pausen, Upload/Download, Monatsfreigabe, PDF-/CSV-Ausgabe, Smartphone-Bedienung und Backup/Wiederherstellung. Testen Sie dabei die tatsächlich verwendeten Browser Chrome, Firefox, Safari oder Edge auf Ihren Geräten. Der lokale visuelle Test erfolgte im Codex-In-App-Browser bei Desktop- und Smartphone-Größen; separate vollständige Tests aller Browser wurden nicht durchgeführt.
-
-SMTP-Versand, automatische Backup-Zeitpläne, Projekt-/Kundenabrechnung, GPS-Erfassung, gemeinsame SaaS-Mandantenverwaltung und Lohnabrechnung sind nicht Bestandteil dieser Version. Die im Auftrag optional genannten E-Mails und automatischen Backups werden nicht vorausgesetzt. Für weitere Unternehmen verwenden Sie getrennte Installationen mit eigenen privaten Ordnern und vorzugsweise eigenen Datenbanken.
+Automatische Backup-Zeitpläne, Projekt-/Kundenabrechnung, GPS-Erfassung, gemeinsame SaaS-Mandantenverwaltung und Lohnabrechnung sind nicht enthalten. Für weitere Unternehmen getrennte Installationen verwenden.
 
 ## Änderungen in Version 1.0.5
 
@@ -287,7 +280,7 @@ Im Änderungsprotokoll stehen Begründungen direkt sichtbar oberhalb der aufklap
 
 Mitarbeiter können eigene offene oder abgelehnte Abwesenheitsanträge mit Begründung zurückziehen. Der Status lautet danach „Zurückgezogen / storniert“. Ein bereits zurückgezogener Antrag kann nicht erneut entschieden werden. Die frühere Ablehnung bleibt im Protokoll nachvollziehbar, solange das Konto nicht endgültig gelöscht wird.
 
-Unter **Mitarbeiter → Bearbeiten → Mitarbeiter dauerhaft löschen** kann ein Administrator ein Konto einschließlich zugehöriger Zeiten, Abwesenheiten, Dokumente, Modelle, Monatsabschlüsse, Korrekturen, Mitteilungen und personenbezogener Protokolle löschen. Dafür sind Administratorpasswort, Begründung ohne personenbezogene Angaben, die Bestätigung **MITARBEITER LÖSCHEN** und die Bestätigung zur Prüfung der Aufbewahrungspflichten erforderlich. Das angemeldete eigene Konto und der letzte aktive Administrator sind geschützt. Eine neutral gehaltene Löschbegründung mit Mengenangaben bleibt protokolliert; die gelöschte Person wird dabei nicht benannt.
+Unter **Mitarbeiter → Bearbeiten → Mitarbeiter dauerhaft löschen** kann ein Administrator ein Konto einschließlich zugehöriger Zeiten, Abwesenheiten, Dokumente, Modelle, Monatsabschlüsse, Korrekturen, Mitteilungen und personenbezogener Protokolle löschen. Dafür sind eine frische Identitätsbestätigung, Begründung ohne personenbezogene Angaben, die Bestätigung **MITARBEITER LÖSCHEN** und die Bestätigung zur Prüfung der Aufbewahrungspflichten erforderlich. Das angemeldete eigene Konto und der letzte aktive Administrator sind geschützt. Eine neutral gehaltene Löschbegründung mit Mengenangaben bleibt protokolliert; die gelöschte Person wird dabei nicht benannt.
 
 Vorhandene Sicherungsarchive bleiben erhalten und können Daten der gelöschten Person enthalten. Lokale Archive lassen sich unter Backup einzeln mit ausdrücklicher Bestätigung löschen. Bereits heruntergeladene Backups, Exporte und Sicherungen des Hostinganbieters werden nicht automatisch entfernt. Eine Wiederherstellung alter Sicherungen kann gelöschte Daten zurückbringen. Diese Kopien und Freitextangaben in anderen Datenbeständen müssen organisatorisch separat geprüft werden. Bei Dateisystemfehlern wird eine unvollständige Dateilöschung gemeldet und beim nächsten Aufruf erneut versucht.
 

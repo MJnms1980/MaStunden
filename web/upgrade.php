@@ -1,0 +1,15 @@
+<?php
+declare(strict_types=1);
+ini_set('display_errors','0');$secure=!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off';
+if(!$secure&&getenv('MASTUNDEN_LOCAL_TEST')!=='1'){http_response_code(403);exit('HTTPS erforderlich.');}
+if(!is_file(__DIR__.'/config.php')){http_response_code(403);exit('Zuerst installieren.');}
+$config=require __DIR__.'/config.php';require __DIR__.'/update-bootstrap.php';
+header('Cache-Control: no-store');header('X-Content-Type-Options: nosniff');header("Content-Security-Policy: default-src 'self'; style-src 'self'; frame-ancestors 'none'; form-action 'self'");
+try{mu_boot(__DIR__,$config['storage']);require __DIR__.'/lib/core.php';require __DIR__.'/lib/files.php';require __DIR__.'/lib/migrations.php';request_lock();if(setting('schema_version')==='2'){http_response_code(403);exit('Aktualisierung bereits abgeschlossen.');}
+ ini_set('session.use_strict_mode','1');session_name('MASTUNDEN_UPGRADE');session_set_cookie_params(['secure'=>$secure,'httponly'=>true,'samesite'=>'Strict']);session_start();
+ if($_SERVER['REQUEST_METHOD']==='POST'){
+  csrf_check();$bucket=hash_hmac('sha256','upgrade:'.($_SERVER['REMOTE_ADDR']??''),cfg()['key']);$since=gmdate('Y-m-d H:i:s',time()-900);if(count(rows('attempts','bucket=? AND attempted_at>?',[$bucket,$since]))>=5)fail('Zu viele Versuche. Bitte 15 Minuten warten.');insert('attempts',['bucket'=>$bucket,'attempted_at'=>now()]);
+  $u=one('users',"email=? AND role='admin' AND active=1",[strtolower(post('email'))]);if(!$u||!password_verify((string)($_POST['password']??''),$u['password']))fail('Administrator-Anmeldung fehlgeschlagen.');if(post('backup_confirm')!=='1')fail('Bitte vorhandene Sicherung bestätigen.');migrate_mfa_schema(rtrim(post('auth_origin'),'/'));$_SESSION=[];session_destroy();header('Location: index.php',true,303);exit;
+ }
+}catch(Throwable $e){http_response_code(400);$error=$e instanceof PDOException?'Datenbankaktualisierung fehlgeschlagen.':$e->getMessage();}
+?><!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MaStunden aktualisieren</title><link rel="stylesheet" href="assets/app.css"><main class="setup-card"><h1>Passkeys und persönliche Anmeldesicherheit aktivieren</h1><p>Einmaliger Umstieg von Schema 1. Administratoren richten bei der nächsten Anmeldung ihr persönliches Verfahren ein. Zeiten und Unterlagen bleiben erhalten.</p><?php if(isset($error))echo '<div class="alert error">'.h($error).'</div>';if(isset($_SESSION)):?><form method="post"><?=csrf_field()?><label>Administrator-E-Mail<input name="email" type="email" required autocomplete="username"></label><label>Administratorpasswort<input name="password" type="password" required autocomplete="current-password"></label><label>Feste HTTPS-Adresse ohne Pfad<input name="auth_origin" type="url" placeholder="https://stunden.example.org" required></label><label class="checkbox"><input name="backup_confirm" value="1" type="checkbox" required> Verschlüsseltes Datenbackup und bisherige Programmdateien sind sicher aufbewahrt.</label><button>Aktualisierung abschließen</button></form><?php endif;?></main></html>
