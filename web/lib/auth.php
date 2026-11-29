@@ -48,7 +48,7 @@ function auth_finish(array $u,string $method): void {
 }
 function auth_password_login(): void {
  auth_rate('login-ip',0,30);$email=strtolower(post('email'));$uid=one('users','email=?',[$email])['id']??0;auth_rate('login-user',(int)$uid,10);
- $u=one('users','email=? AND active=1',[$email]);if(!$u||!password_verify((string)($_POST['password']??''),$u['password']))fail('Anmeldung fehlgeschlagen.');
+ $u=one('users','email=? AND active=1',[$email]);if(!$u||!password_verify(post('password'),$u['password']))fail('Anmeldung fehlgeschlagen.');
  auth_success('login-user',(int)$u['id']);auth_set_pending($u);if(!auth_required($u)&&!auth_configured($u))auth_finish($u,'password');
 }
 function auth_fresh(): void {

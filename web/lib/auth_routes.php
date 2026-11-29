@@ -35,7 +35,7 @@ function auth_action(string $a): void {
  if($a==='auth_codes_ack'){unset($_SESSION['auth_codes']);return;}
  if($a==='auth_mail_send'){auth_mail_send($u,'login');flash('Code versendet.');return;}
  if($a==='auth_reauth'){
-  if(!user())fail('Bitte anmelden.');auth_rate('reauth',$uid);if(!password_verify((string)($_POST['password']??''),$u['password'])){fail('Bestätigung fehlgeschlagen.');}
+  if(!user())fail('Bitte anmelden.');auth_rate('reauth',$uid);if(!password_verify(post('password'),$u['password'])){fail('Bestätigung fehlgeschlagen.');}
   if(auth_configured($u)||auth_required($u))auth_code_verify($u,post('method'),post('code'));auth_mark_fresh($u);auth_success('reauth',$uid);flash('Identität für fünf Minuten bestätigt. Führen Sie jetzt die gewünschte Aktion aus.');return;
  }
  auth_fresh();no_maintenance();

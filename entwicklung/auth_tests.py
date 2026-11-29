@@ -8,7 +8,7 @@ php("require '/app/update-bootstrap.php';require '/app/lib/migrations.php';$befo
 print('PASS schema-1 migration preserves accounts, revokes sessions and is repeatable')
 A.get('upgrade.php');A.denied('completed upgrade endpoint locked')
 A.get()
-A.post({'action':'login','email':'admin@example.test','password':'Admin-Test-Password-2026'});A.ok('password starts enrollment-only session')
+A.post({'action':'login','email':'admin@example.test','password':' \tAdmin-Test-Password-2026 \n'});A.ok('legacy password whitespace accepted in enrollment-only session')
 assert 'Passkey einrichten' in A.body
 for page in ['reports','team','backup','audit','documents']:
  A.get('index.php?page='+page);assert 'Richten Sie zunächst' in A.body
@@ -19,6 +19,7 @@ code=php("echo OTPHP\\TOTP::create("+json.dumps(secret)+")->now();")
 A.post({'action':'auth_totp_confirm','code':code});A.ok('TOTP confirmed');assert 'Wiederherstellungscodes sichern' in A.body
 codes=re.search(r'<pre class="recovery">([^<]+)</pre>',A.body).group(1).splitlines();assert len(codes)==10
 A.post({'action':'auth_codes_ack'});A.ok('personal recovery codes acknowledged')
+A.post({'action':'auth_reauth','password':' \tAdmin-Test-Password-2026 \n','method':'recovery','code':codes[9]});A.ok('legacy password whitespace accepted for identity confirmation')
 A.post({'action':'auth_logout'});A.post({'action':'login','email':'admin@example.test','password':'Admin-Test-Password-2026'});assert 'Bitte bestätigen' in A.body
 A.post({'action':'auth_totp_begin'});A.denied('password-only session cannot enroll replacement factor')
 A.get();A.post({'action':'auth_factor','method':'totp','code':code});A.denied('TOTP replay rejected')
