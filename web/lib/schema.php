@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 function schema(): array { return [
 'authusers'=>"id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL UNIQUE, handle CHAR(64) NOT NULL UNIQUE, revision INT NOT NULL DEFAULT 1, data LONGTEXT NOT NULL",
 'settings'=>'k VARCHAR(100) PRIMARY KEY, v LONGTEXT NOT NULL',

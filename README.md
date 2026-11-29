@@ -4,7 +4,7 @@ Mitarbeiter-Zeiterfassung für den eigenen Webspace. Entwickelt von **[IT-Janz](
 
 **Kostenlos und frei nutzbar:** Jede Person darf MaStunden privat oder kommerziell verwenden, anpassen und weitergeben. Es gelten die Bedingungen der [MIT-Lizenz](LICENSE).
 
-MaStunden 1.1.0 läuft mit PHP und MySQL und lässt sich per FTP/FTPS und Browser installieren. Unternehmensangaben und Firmenlogo sind frei konfigurierbar. Hauptdomain, Subdomain und Unterverzeichnis werden unterstützt; für jedes Unternehmen wird eine separate Installation eingerichtet.
+MaStunden 1.1.1 läuft mit PHP und MySQL und lässt sich per FTP/FTPS und Browser installieren. Unternehmensangaben und Firmenlogo sind frei konfigurierbar. Hauptdomain, Subdomain und Unterverzeichnis werden unterstützt; für jedes Unternehmen wird eine separate Installation eingerichtet.
 
 ## Funktionen
 
@@ -18,6 +18,10 @@ MaStunden 1.1.0 läuft mit PHP und MySQL und lässt sich per FTP/FTPS und Browse
 - Responsive Oberfläche für Desktop, Tablet und Smartphone
 
 Eine Lohnabrechnung ist nicht enthalten.
+
+## Korrektur in 1.1.1
+
+Die Passwortprüfung behandelt führende und abschließende Leerzeichen wieder genauso wie die Passwortvergabe und frühere Versionen. Das gilt für Anmeldung, erneute Identitätsbestätigung und den einmaligen Versionsumstieg. Bestehende Passwörter und Faktoren bleiben unverändert. Von 1.1.0 genügt der Austausch der Programmdateien; keine erneute Migration.
 
 ## Neu in 1.1.0
 

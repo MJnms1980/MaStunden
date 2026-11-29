@@ -1,4 +1,4 @@
-# MaStunden 1.1.0 – Installation und Betrieb
+# MaStunden 1.1.1 – Installation und Betrieb
 
 **Für Ihr Unternehmen konfigurierbar · Entwickelt von IT-Janz**  
 Stand: 29. November 2026. Unternehmensangaben und Firmenlogo sind pro Installation anpassbar; das Entwicklerlogo ist fest eingebunden.
@@ -214,7 +214,7 @@ Die Browser-Auswahl ist auf 512 MB begrenzt, zusätzlich gelten die oft deutlich
 
 ### Umzug auf einen neuen Webserver
 
-Installieren Sie MaStunden 1.1.0 auf dem neuen Server frisch mit eigener Datenbank und eigenem Präfix. Der private Ordner wird automatisch erstellt. Spielen Sie anschließend das Backup ein. Die neuen Datenbankzugangsdaten und der neue Speicherpfad bleiben bestehen, während Unternehmensdaten, Benutzer und Dokumente aus dem Backup übernommen werden.
+Installieren Sie MaStunden 1.1.1 auf dem neuen Server frisch mit eigener Datenbank und eigenem Präfix. Der private Ordner wird automatisch erstellt. Spielen Sie anschließend das Backup ein. Die neuen Datenbankzugangsdaten und der neue Speicherpfad bleiben bestehen, während Unternehmensdaten, Benutzer und Dokumente aus dem Backup übernommen werden.
 
 Öffnen Sie danach Stichproben von Monatsberichten und Dokumenten, prüfen Sie HTTPS und Unternehmensangaben. Erst nach erfolgreicher Kontrolle sollte die alte Installation außer Betrieb gehen.
 
