@@ -4,9 +4,10 @@ require_once __DIR__.'/user_delete.php';
 function admin_action(string $a,int $uid): void {
  require_admin();switch($a){
  case 'orphan_cleanup':
-  if(post('confirm')!=='DATEIRESTE LÖSCHEN'||!password_verify(post('admin_password'),user()['password']))fail('Bestätigung oder Administratorpasswort fehlt.');$reason=require_reason();$orphans=orphan_files();foreach($orphans as $name)file_intent('delete',$name);audit('cleanup','documents',null,null,['files'=>count($orphans)],$reason);flash(count($orphans).' unzugeordnete Dateireste zur Löschung freigegeben.');break;
+  auth_stepup();if(post('confirm')!=='DATEIRESTE LÖSCHEN')fail('Bestätigung oder Administratorpasswort fehlt.');$reason=require_reason();$orphans=orphan_files();foreach($orphans as $name)file_intent('delete',$name);audit('cleanup','documents',null,null,['files'=>count($orphans)],$reason);flash(count($orphans).' unzugeordnete Dateireste zur Löschung freigegeben.');break;
  case 'user_delete': delete_employee((int)post('id'));break;
  case 'user_save':
+  auth_stepup();
   $id=(int)post('id','0');$old=$id?one('users','id=?',[$id]):null;if($id&&!$old)fail('Benutzer nicht gefunden.');$email=strtolower(post('email'));if(!filter_var($email,FILTER_VALIDATE_EMAIL))fail('Ungültige E-Mail-Adresse.');$role=post('role');if(!in_array($role,['admin','employee'],true))fail('Ungültige Rolle.');$active=isset($_POST['active'])?1:0;
   if($old&&$old['role']==='admin'&&(!$active||$role!=='admin')&&count(rows('users',"role='admin' AND active=1"))<=1)fail('Der letzte aktive Administrator darf nicht deaktiviert werden.');if($old&&(int)$old['id']===(int)user()['id']&&(!$active||$role!=='admin'))fail('Das eigene Administratorkonto darf hier nicht herabgestuft werden.');
   $start=date_ok(post('employment_start'));$end=post('employment_end')!==''?date_ok(post('employment_end')):null;if($end&&$end<$start)fail('Austritt liegt vor Eintritt.');if($start<'1970-01-01')fail('Beschäftigungsbeginn frühestens 1970.');
@@ -14,7 +15,7 @@ function admin_action(string $a,int $uid): void {
   $vac=(float)post('vacation_days','0');if($vac<0||$vac>366)fail('Ungültiger Urlaubsanspruch.');if($old&&(float)$old['vacation_days']!==$vac)fail('Bestehenden Urlaubsanspruch über eine jahresbezogene Korrekturbuchung ändern.');
   $data=['email'=>$email,'name'=>bounded(post('name'),190),'personnel'=>bounded(post('personnel'),80),'role'=>$role,'active'=>$active,'employment_start'=>$start,'employment_end'=>$end,'vacation_days'=>$vac];if($data['name']==='')fail('Name fehlt.');
   if(!$old||post('password')!==''){password_rule(post('password'));$data['password']=password_hash(post('password'),PASSWORD_DEFAULT);$data['must_change']=1;}
-  if($old)update('users',$id,$data);else{$data['created_at']=now();$id=insert('users',$data);}audit('save','users',$id,$old,$data,$old?require_reason():'Erstanlage');break;
+  if($old){update('users',$id,$data);if($old['email']!==$data['email']||$old['role']!==$data['role']||(int)$old['active']!==(int)$data['active'])auth_save($id,auth_state($id)['data'],true);}else{$data['created_at']=now();$id=insert('users',$data);}audit('save','users',$id,$old,$data,$old?require_reason():'Erstanlage');break;
  case 'model_save':
   $from=date_ok(post('valid_from'));$person=one('users','id=?',[$uid]);if($from<$person['employment_start'])fail('Arbeitszeitmodell liegt vor Eintritt.');if(one('closures',"user_id=? AND month>=? AND status IN ('submitted','approved')",[$uid,substr($from,0,7)]))fail('Betroffene Monatsabschlüsse zuerst wieder öffnen.');$minutes=[];foreach(range(0,6) as $i){$v=(float)($_POST['hours'][$i]??0);if($v<0||$v>24)fail('Ungültige Sollstunden.');$minutes[]=(int)round($v*60);}$old=one('models','user_id=? AND valid_from=?',[$uid,$from]);$d=['user_id'=>$uid,'valid_from'=>$from,'minutes'=>json_encode($minutes)];if($old){$id=(int)$old['id'];update('models',$id,$d);}else $id=insert('models',$d);audit('save','models',$id,$old,$d,require_reason());break;
  case 'adjustment':

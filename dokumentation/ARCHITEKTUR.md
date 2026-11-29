@@ -1,6 +1,6 @@
 # MaStunden – technische Übersicht
 
-PHP 8.3+, serverseitig gerenderte HTML-Oberfläche, CSS und kleines JavaScript ohne Build-Schritt; MySQL mit PDO und vorbereiteten Abfragen. Kein Framework und keine mitgelieferten Drittanbieter-Laufzeitbibliotheken.
+PHP 8.3+, serverseitig gerenderte HTML-Oberfläche, CSS und kleines JavaScript ohne Build-Schritt; MySQL mit PDO und vorbereiteten Abfragen. Kein Framework. Geprüfte Drittanbieter-Bibliotheken für WebAuthn, TOTP, QR und SMTP sind mit ihren Lizenzen in lib/dependencies.phar enthalten; Versionen stehen in composer.lock.
 
 ## Dateien
 
@@ -8,7 +8,7 @@ PHP 8.3+, serverseitig gerenderte HTML-Oberfläche, CSS und kleines JavaScript o
 - install.php: Installation einer leeren Instanz; privater Speicher wird automatisch angelegt; config.php wird erst auf dem Server erzeugt.
 - lib/core.php: Datenzugriff, CSRF, Rollen, Validierung, Einstellungen und Änderungsprotokoll.
 - lib/install_storage.php: automatische Speicheranlage außerhalb des Webverzeichnisses oder HTTPS-verifizierter, webservergesperrter Hosting-Speicher.
-- lib/schema.php: Schema-Version 1 und Anwendungsversion.
+- lib/schema.php: Schema-Version 2 und Anwendungsversion.
 - lib/time.php: UTC-Zeitberechnung, lokale Tagesgrenzen, Sollmodelle, Zeit-/Urlaubskonten und Monatsstände.
 - lib/actions.php / admin.php: Änderungsaktionen mit Transaktionen.
 - lib/layout.php / admin_views.php: Ansichten und Formulare.
@@ -64,3 +64,9 @@ Neuer Abwesenheitsstatus cancelled innerhalb des bisherigen VARCHAR-Felds, daher
 Stabiler index.php-Einstieg lädt update-bootstrap.php und hält vor allen Anwendungsmodulen eine gemeinsame Updatesperre. Der Dateiaustausch erwirbt diese exklusiv; ein dauerhaftes Journal ermöglicht Rücknahme vor dem Laden möglicherweise gemischter Module. Signierte Ed25519-Manifeste binden Dateiinhalte, Version, Schema, PHP-Anforderung und den unveränderlichen Starter an das Paket. Der private Signaturschlüssel ist nicht Teil der Distribution. app.php enthält den bisherigen Request-Controller.
 
 SQL-Verwaltung prüft TLS, Datenbankinstanz und session_epoch vor atomarem Ersetzen der Konfiguration. Zugangsdaten erscheinen nicht im Änderungsprotokoll. Schreibende normale Aktionen sind während einer Updatevorbereitung gesperrt. Ein getrenntes Sicherheitsbackup und das Programm-Rücknahmejournal werden vor dem Dateiaustausch geprüft beziehungsweise dauerhaft gespeichert.
+
+## Persönliche Authentifizierung ab 1.1.0
+
+authusers enthält je Konto eine zufällige WebAuthn-Kennung, eine Sitzungsrevision und JSON-Daten für öffentliche Passkeys, verschlüsseltes TOTP, E-Mail-Auswahl und gehashte Einmalcodes. lib/auth*.php trennt eingeschränkte Anmeldesitzungen von vollständig bestätigten Sitzungen. Exakte feste Origin, zufällige kurzlebige Challenges, User Presence und User Verification werden serverseitig geprüft. Synchrone und gerätegebundene Passkeys unterscheiden sich in der Zählerprüfung.
+
+SMTP liegt verschlüsselt im privaten Speicher. Die Einmalmigration in upgrade.php ist ausschließlich bei Schema 1 verfügbar; danach wird sie gesperrt. Der stabile Update-Bootstrap verwendet Protokoll 2 und erlaubt das signierte Bibliotheksarchiv.

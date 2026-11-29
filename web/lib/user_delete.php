@@ -27,12 +27,12 @@ function delete_employee(int $id): void {
  if($id===(int)user()['id'])fail('Das eigene angemeldete Konto kann nicht gelöscht werden.');
  if($person['role']==='admin'&&$person['active']&&count(rows('users',"role='admin' AND active=1"))<=1)fail('Der letzte aktive Administrator darf nicht gelöscht werden.');
  if(post('confirm')!=='MITARBEITER LÖSCHEN'||post('retention_checked')!=='1')fail('Bitte Löschung bestätigen und Aufbewahrungspflichten prüfen.');
- if(!password_verify(post('admin_password'),user()['password']))fail('Administratorpasswort stimmt nicht.');
+ auth_stepup();
  $reason=require_reason();$ids=[];$counts=[];
- foreach(['entries','absences','models','closures','documents','adjustments','notifications'] as $table){$items=rows($table,'user_id=?',[$id]);$ids[$table]=array_map('intval',array_column($items,'id'));$counts[$table]=count($items);if($table==='documents')foreach($items as $item)file_intent('delete',$item['storage_name']);}
+ foreach(['entries','absences','models','closures','documents','adjustments','notifications','authusers'] as $table){$items=rows($table,'user_id=?',[$id]);$ids[$table]=array_map('intval',array_column($items,'id'));$counts[$table]=count($items);if($table==='documents')foreach($items as $item)file_intent('delete',$item['storage_name']);}
  foreach(rows('audit') as $event){
   $before=json_decode($event['before_json']??'null',true);$after=json_decode($event['after_json']??'null',true);
-  $related=($event['entity']==='users'&&(int)$event['entity_id']===$id)||in_array((int)$event['entity_id'],$ids[$event['entity']]??[],true)||audit_subject_matches($before,$id)||audit_subject_matches($after,$id);
+  $related=(in_array($event['entity'],['users','authentication'],true)&&(int)$event['entity_id']===$id)||in_array((int)$event['entity_id'],$ids[$event['entity']]??[],true)||audit_subject_matches($before,$id)||audit_subject_matches($after,$id);
   if($related){q('DELETE FROM '.table('audit').' WHERE id=?',[$event['id']]);continue;}
   $clean=['actor_id'=>(int)$event['actor_id']===$id?null:$event['actor_id'],'reason'=>anonymize_mentions($event['reason'],$person)];
   foreach(['before_json'=>$before,'after_json'=>$after] as $field=>$data)$clean[$field]=$data===null?null:json_encode(anonymize_audit_value($data,$person),JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);

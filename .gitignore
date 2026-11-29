@@ -12,3 +12,5 @@
 *.zip
 *.log
 __pycache__/
+
+/web/vendor/
