@@ -42,7 +42,11 @@ Die vollständige [Installations- und Updateanleitung](dokumentation/INSTALLATIO
 
 ## Dokumentation und Entwicklung
 
-- [Installation und Betrieb](dokumentation/INSTALLATION.md)
+- [Installation und Betrieb](dokumentation/INSTALLATION.md) · [PDF](dokumentation/MaStunden-Installationsanleitung.pdf)
+- [Benutzerhandbuch: Erste Schritte](dokumentation/BENUTZERHANDBUCH.md) · [PDF](dokumentation/MaStunden-Benutzerhandbuch.pdf)
+
+Die Anleitungen wurden am 3. Dezember 2026 für Version 1.1.1 überarbeitet. HTML-Ansichten liegen ebenfalls im Dokumentationsordner.
+
 - [Architektur](dokumentation/ARCHITEKTUR.md)
 - [Prüfbericht und bekannte Prüfgrenzen](dokumentation/PRUEFBERICHT.md)
 - [Hinweise zu den Entwicklungstests](entwicklung/TESTS-LESEN.txt)
